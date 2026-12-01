@@ -1,0 +1,7 @@
+.env
+.venv/
+.ipynb_checkpoints/
+__pycache__/.pytest_cache/
+function.zip
+failed_events.jsonl
+.DS_Store
