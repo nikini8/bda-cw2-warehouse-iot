@@ -46,6 +46,27 @@ Silver table: `abfss://silver@stbdacw2nikini.dfs.core.windows.net/warehouse_iot`
 All 18 native columns are retained (Product_ID renamed `Product_ID_src`, because Spark resolves column names case-insensitively and would collide with `product_id`), together with Bronze provenance columns.
 Load result: 2,500 Bronze rows → 2,500 Silver rows, 0 rejected.
 
+## Gold Summary
+Gold table: `abfss://gold@stbdacw2nikini.dfs.core.windows.net/warehouse_product_summary` (Delta)
+Grain: one row per `category` (warehouse) × `product_id` — 300 rows, reconciled to 2,500 Silver records.
+
+| Field | Unit | Business interpretation (EVEN track) |
+|---|---|---|
+| record_count | records | Observations for this product at this warehouse (2–17; small groups give unstable rates) |
+| avg_primary_metric | units | Mean on-shelf stock level |
+| avg_secondary_metric | seconds | Mean order-fulfilment time (operational speed) |
+| positive_target_rate | proportion 0–1 | Share of observations where stock was below realised demand (stock-out risk) |
+
+## SCD Type 2 — Dim_ProductState
+Table: `abfss://silver@stbdacw2nikini.dfs.core.windows.net/dim_product_state` (Delta)
+- Business key: `product_id`; tracked attribute: `scd_value` (= Current_Stock_Level, units)
+- Initial state (v0): latest observed stock per product from Silver (100 products, `change_source = kaggle_source_latest`)
+- Synthetic change batch: `bronze/scd_change_batch` — all 100 products, deterministic rule with SEED = 42:
+  change = 0 if product number % 4 == 0, else ((n × 7 + 42) mod 31) − 15 units; new value floored at 0;
+  single batch effective time 2024-01-19 00:00:00; labelled `synthetic_change_batch_seed42`. Kaggle data is unchanged.
+- Result: 73 changed / 27 unchanged → one atomic Delta MERGE (source-union pattern) closed 73 versions
+  (`is_current = false`, `valid_to` set) and inserted 73 new current versions (`valid_to = NULL`). 173 rows, 1 current per product, 0 interval gaps.
+
 ## Project Structure
 - `data/raw/` – original, unmodified Kaggle file (never edited)
 - `docs/screenshots/` – evidence screenshots for the technical report
