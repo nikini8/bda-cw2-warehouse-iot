@@ -1,0 +1,44 @@
+// Task 3.2 - Azure Data Explorer (free cluster bdacw2nikini, database WarehouseAnalytics)
+// Table WarehouseReadings: 2,500 cleaned Silver records ingested from adx_silver.csv
+// Place the cursor inside one query and press Shift+Enter to run only that query.
+
+// Imported record count and time range
+WarehouseReadings
+| summarize records = count(),
+            products = dcount(product_id),
+            warehouses = dcount(category),
+            first_reading = min(event_timestamp),
+            last_reading  = max(event_timestamp)
+
+// Query 1 - Aggregation: stock and fulfilment profile per warehouse
+WarehouseReadings
+| where isnotnull(primary_metric) and isnotnull(secondary_metric)
+| summarize readings = count(),
+            p95_stock = percentile(primary_metric, 95),
+            mean_fulfilment = avg(secondary_metric)
+            by category
+| project warehouse = category,
+          readings,
+          p95_stock_units = p95_stock,
+          mean_fulfilment_sec = round(mean_fulfilment, 1)
+| order by warehouse asc
+
+// Query 2a - why generic words are not a useful search on templated text
+WarehouseReadings
+| summarize total = count(),
+            generic_word_matches = countif(summary_context has_any ("warehouse", "stock", "delay")),
+            product_term_matches = countif(summary_context has_any ("P172", "P196"))
+
+// Query 2b - targeted term search: all readings that mention products P172 or P196
+WarehouseReadings
+| where summary_context has_any ("P172", "P196")
+| project event_timestamp, warehouse = category, product_id,
+          stock_units = primary_metric, summary_context
+| order by event_timestamp desc
+
+// Query 3 - Time series: daily reading volume per warehouse
+// event_timestamp = ORIGINAL dataset Timestamp (2024), not the Phase 2 replay time
+WarehouseReadings
+| summarize readings = count() by day = bin(event_timestamp, 1d), category
+| order by day asc, category asc
+| render columnchart with (kind=stacked, title="Daily readings per warehouse")
