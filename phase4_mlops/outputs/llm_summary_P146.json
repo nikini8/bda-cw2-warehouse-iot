@@ -1,0 +1,47 @@
+{
+  "group": "P146",
+  "model_deployment": "gpt-4.1-mini",
+  "record_ids": [
+    "warehouse_iot_dataset.csv:01829",
+    "warehouse_iot_dataset.csv:01956",
+    "warehouse_iot_dataset.csv:02169",
+    "warehouse_iot_dataset.csv:02275",
+    "warehouse_iot_dataset.csv:02306",
+    "warehouse_iot_dataset.csv:02318",
+    "warehouse_iot_dataset.csv:02438",
+    "warehouse_iot_dataset.csv:02451",
+    "warehouse_iot_dataset.csv:02492",
+    "warehouse_iot_dataset.csv:02494"
+  ],
+  "evidence": "warehouse_iot_dataset.csv:01829 | 2024-01-13 16:50 | product P146 in W2 | Current_Stock_Level=93 of Stock_Capacity=166 | Temperature_C=22.06 | Transport_Delay_sec=116 | inventory_status=OK\nwarehouse_iot_dataset.csv:01956 | 2024-01-14 14:00 | product P146 in W2 | Current_Stock_Level=196 of Stock_Capacity=252 | Temperature_C=19.69 | Transport_Delay_sec=59 | inventory_status=OK\nwarehouse_iot_dataset.csv:02169 | 2024-01-16 01:30 | product P146 in W3 | Current_Stock_Level=78 of Stock_Capacity=172 | Temperature_C=24.54 | Transport_Delay_sec=39 | inventory_status=AT_RISK (stock below demand)\nwarehouse_iot_dataset.csv:02275 | 2024-01-16 19:10 | product P146 in W2 | Current_Stock_Level=61 of Stock_Capacity=276 | Temperature_C=24.78 | Transport_Delay_sec=98 | inventory_status=OK\nwarehouse_iot_dataset.csv:02306 | 2024-01-17 00:20 | product P146 in W1 | Current_Stock_Level=198 of Stock_Capacity=230 | Temperature_C=22.14 | Transport_Delay_sec=84 | inventory_status=OK\nwarehouse_iot_dataset.csv:02318 | 2024-01-17 02:20 | product P146 in W3 | Current_Stock_Level=87 of Stock_Capacity=235 | Temperature_C=25.63 | Transport_Delay_sec=15 | inventory_status=OK\nwarehouse_iot_dataset.csv:02438 | 2024-01-17 22:20 | product P146 in W3 | Current_Stock_Level=106 of Stock_Capacity=283 | Temperature_C=18.04 | Transport_Delay_sec=40 | inventory_status=OK\nwarehouse_iot_dataset.csv:02451 | 2024-01-18 00:30 | product P146 in W2 | Current_Stock_Level=139 of Stock_Capacity=179 | Temperature_C=22.09 | Transport_Delay_sec=9 | inventory_status=OK\nwarehouse_iot_dataset.csv:02492 | 2024-01-18 07:20 | product P146 in W2 | Current_Stock_Level=5 of Stock_Capacity=253 | Temperature_C=22.05 | Transport_Delay_sec=97 | inventory_status=AT_RISK (stock below demand)\nwarehouse_iot_dataset.csv:02494 | 2024-01-18 07:40 | product P146 in W1 | Current_Stock_Level=67 of Stock_Capacity=265 | Temperature_C=22.41 | Transport_Delay_sec=45 | inventory_status=OK\nAGGREGATES | record_count=10 | at_risk_count=2 | mean_stock_level=103.0 | min_stock_level=5 | max_stock_level=198 | mean_fill_pct=46.7 | over_capacity_count=0 | mean_temperature_c=22.3 | max_temperature_c=25.6 | mean_transport_delay_sec=60.2 | max_transport_delay_sec=116.0",
+  "validation_passed": true,
+  "validation_problems": [],
+  "output": {
+    "key_findings": [
+      "Two records are AT_RISK due to stock below demand: W3 on 2024-01-16 01:30 and W2 on 2024-01-18 07:20",
+      "Stock levels vary widely from 5 to 198 units, with a mean of 103 units",
+      "No records show stock over capacity",
+      "Mean temperature across records is 22.3°C, with a max of 25.6°C",
+      "Mean transport delay is 60.2 seconds, max delay is 116 seconds"
+    ],
+    "evidence_fields": [
+      "inventory_status",
+      "Current_Stock_Level",
+      "Stock_Capacity",
+      "Temperature_C",
+      "Transport_Delay_sec",
+      "record_count",
+      "at_risk_count",
+      "mean_stock_level",
+      "min_stock_level",
+      "max_stock_level",
+      "mean_fill_pct",
+      "over_capacity_count",
+      "mean_temperature_c",
+      "max_temperature_c",
+      "mean_transport_delay_sec",
+      "max_transport_delay_sec"
+    ],
+    "recommended_action": "Investigate and replenish stock for product P146 in warehouse W3 at 2024-01-16 01:30 and warehouse W2 at 2024-01-18 07:20 to mitigate risk of stock shortage."
+  }
+}
