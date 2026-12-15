@@ -1,0 +1,5 @@
+# Lint rules used locally and in GitHub Actions
+line-length = 120
+
+[lint]
+select = ["E", "F", "W"]
