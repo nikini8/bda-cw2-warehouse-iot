@@ -7,3 +7,4 @@ failed_events.jsonl
 .DS_Store
 docs/videos/
 phase3_serving/data/
+phase4_mlops/data/
